@@ -31,6 +31,7 @@
             this.buttonRunStats = new System.Windows.Forms.Button();
             this.buttonLoadProcedures = new System.Windows.Forms.Button();
             this.buttonExportNovember = new System.Windows.Forms.Button();
+            this.buttonGenerateUpload = new System.Windows.Forms.Button();
             this.SuspendLayout();
             // 
             // buttonRunStats
@@ -64,11 +65,22 @@
             this.buttonExportNovember.UseVisualStyleBackColor = true;
             this.buttonExportNovember.Click += new System.EventHandler(this.buttonExportNovember_Click);
             // 
+            // buttonGenerateUpload
+            // 
+            this.buttonGenerateUpload.Location = new System.Drawing.Point(12, 111);
+            this.buttonGenerateUpload.Name = "buttonGenerateUpload";
+            this.buttonGenerateUpload.Size = new System.Drawing.Size(155, 21);
+            this.buttonGenerateUpload.TabIndex = 3;
+            this.buttonGenerateUpload.Text = "Generate Upload Text";
+            this.buttonGenerateUpload.UseVisualStyleBackColor = true;
+            this.buttonGenerateUpload.Click += new System.EventHandler(this.buttonGenerateUpload_Click);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(800, 450);
+            this.Controls.Add(this.buttonGenerateUpload);
             this.Controls.Add(this.buttonExportNovember);
             this.Controls.Add(this.buttonLoadProcedures);
             this.Controls.Add(this.buttonRunStats);
@@ -83,6 +95,7 @@
         private System.Windows.Forms.Button buttonRunStats;
         private System.Windows.Forms.Button buttonLoadProcedures;
         private System.Windows.Forms.Button buttonExportNovember;
+        private System.Windows.Forms.Button buttonGenerateUpload;
     }
 }
 

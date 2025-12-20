@@ -28,7 +28,7 @@ namespace EclipseDataStatsV6
                 {
                     connection.Open();
 
-                    // List of tables and filenames (uppercase)
+                    // List of tables and filenames
                     var tables = new Dictionary<string, string>
                     {
                         { "ACCOUNT", "account.csv" },
@@ -76,6 +76,20 @@ namespace EclipseDataStatsV6
 
         private void buttonLoadProcedures_Click(object sender, EventArgs e)
         {
+            // Split large CSVs in bin/Debug
+            string debugPath = Application.StartupPath;
+            string[] csvFiles = Directory.GetFiles(debugPath, "*.csv");
+
+            foreach (string csvFile in csvFiles)
+            {
+                FileInfo fileInfo = new FileInfo(csvFile);
+                if (fileInfo.Length > 500000) // Split if >500KB
+                {
+                    SplitCsv(csvFile, 500); // Split into chunks of 500 rows
+                }
+            }
+
+            MessageBox.Show("Large CSVs split complete! Check bin/Debug for part files.");
         }
 
         private void buttonExportNovember_Click(object sender, EventArgs e)
@@ -109,6 +123,38 @@ namespace EclipseDataStatsV6
             }
         }
 
+        private void buttonGenerateUpload_Click(object sender, EventArgs e)
+        {
+            string debugPath = Application.StartupPath;
+            string[] csvFiles = Directory.GetFiles(debugPath, "*.csv").OrderBy(f => f).ToArray(); // Sort for consistent order
+
+            int batchSize = 10; // 10 per file
+            int fileCount = 1;
+            StreamWriter writer = null;
+
+            for (int i = 0; i < csvFiles.Length; i++)
+            {
+                if (i % batchSize == 0)
+                {
+                    if (writer != null) writer.Close();
+                    string partFileName = "upload_ready" + fileCount + ".txt";
+                    writer = new StreamWriter(partFileName);
+                    fileCount++;
+                }
+
+                string fileName = Path.GetFileName(csvFiles[i]);
+                string content = File.ReadAllText(csvFiles[i]);
+                writer.WriteLine($"<DOCUMENT filename=\"{fileName}\">");
+                writer.WriteLine(content);
+                writer.WriteLine("</DOCUMENT>");
+                writer.WriteLine(); // Blank line for separation
+            }
+
+            if (writer != null) writer.Close();
+
+            MessageBox.Show("Upload text generated! Check bin/Debug for upload_ready1.txt, upload_ready2.txt, etc.");
+        }
+
         private void ExportToCsv(OdbcConnection connection, string query, string fileName)
         {
             using (OdbcCommand command = new OdbcCommand(query, connection))
@@ -135,6 +181,31 @@ namespace EclipseDataStatsV6
                     writer.WriteLine();
                 }
             }
+        }
+
+        private void SplitCsv(string filePath, int rowsPerFile)
+        {
+            string header = string.Empty;
+            string[] lines = File.ReadAllLines(filePath);
+            if (lines.Length > 0)
+            {
+                header = lines[0];
+                lines = lines.Skip(1).ToArray();
+            }
+
+            for (int i = 0; i < lines.Length; i += rowsPerFile)
+            {
+                string partFileName = Path.GetFileNameWithoutExtension(filePath) + "_part" + ((i / rowsPerFile) + 1) + ".csv";
+                using (StreamWriter writer = new StreamWriter(partFileName))
+                {
+                    writer.WriteLine(header);
+                    for (int j = i; j < i + rowsPerFile && j < lines.Length; j++)
+                    {
+                        writer.WriteLine(lines[j]);
+                    }
+                }
+            }
+            File.Delete(filePath); // Optional: delete original large file
         }
     }
 }
