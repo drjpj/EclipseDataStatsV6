@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Data.Odbc;
+using System.IO;
 
 namespace EclipseDataStatsV6
 {
@@ -34,6 +35,20 @@ namespace EclipseDataStatsV6
                 try
                 {
                     connection.Open();
+
+                    // List all tables using SQL query for debugging
+                    string queryTables = "SELECT TBL FROM SYSTABLES";
+                    using (OdbcCommand cmd = new OdbcCommand(queryTables, connection))
+                    using (OdbcDataReader reader = cmd.ExecuteReader())
+                    using (StreamWriter writer = new StreamWriter("tables.txt"))
+                    {
+                        while (reader.Read())
+                        {
+                            writer.WriteLine(reader.GetString(0));
+                        }
+                    }
+                    MessageBox.Show("Tables listed in tables.txt for verification.");
+
                     MessageBox.Show("Connection successful!");
                 }
                 catch (Exception ex)
