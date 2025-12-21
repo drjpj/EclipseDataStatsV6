@@ -131,7 +131,7 @@ namespace EclipseDataStatsV6
             int fileCount = 1;
             StreamWriter writer = null;
             int currentSize = 0;
-            int maxSize = 9000; // 9KB limit per file
+            int maxSize = 300000; // 300KB limit per file to combine small ones
 
             for (int i = 0; i < csvFiles.Length; i++)
             {
