@@ -128,26 +128,37 @@ namespace EclipseDataStatsV6
             string debugPath = Application.StartupPath;
             string[] csvFiles = Directory.GetFiles(debugPath, "*.csv").OrderBy(f => f).ToArray(); // Sort for consistent order
 
-            int batchSize = 10; // 10 per file
             int fileCount = 1;
             StreamWriter writer = null;
+            int currentSize = 0;
+            int maxSize = 9000; // 9KB limit per file
 
             for (int i = 0; i < csvFiles.Length; i++)
             {
-                if (i % batchSize == 0)
+                string fileName = Path.GetFileName(csvFiles[i]);
+                string content = File.ReadAllText(csvFiles[i]);
+                string partFlag = ""; // Default no part
+                if (fileName.Contains("_part"))
+                {
+                    string baseName = fileName.Substring(0, fileName.IndexOf("_part"));
+                    int totalParts = csvFiles.Count(f => Path.GetFileName(f).StartsWith(baseName + "_part"));
+                    string partNum = fileName.Replace(baseName + "_part", "").Replace(".csv", "");
+                    partFlag = $"\nPart {partNum} of {totalParts}";
+                }
+                string block = $"<DOCUMENT filename=\"{fileName}\">{partFlag}\n{content}\n</DOCUMENT>\n\n";
+                int blockSize = Encoding.UTF8.GetByteCount(block);
+
+                if (writer == null || currentSize + blockSize > maxSize)
                 {
                     if (writer != null) writer.Close();
                     string partFileName = "upload_ready" + fileCount + ".txt";
                     writer = new StreamWriter(partFileName);
                     fileCount++;
+                    currentSize = 0;
                 }
 
-                string fileName = Path.GetFileName(csvFiles[i]);
-                string content = File.ReadAllText(csvFiles[i]);
-                writer.WriteLine($"<DOCUMENT filename=\"{fileName}\">");
-                writer.WriteLine(content);
-                writer.WriteLine("</DOCUMENT>");
-                writer.WriteLine(); // Blank line for separation
+                writer.Write(block);
+                currentSize += blockSize;
             }
 
             if (writer != null) writer.Close();
